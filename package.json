@@ -1,0 +1,56 @@
+{
+  "name": "dsh-tmjx",
+  "version": "0.1.0",
+  "description": "题目解析模式：读出一份题目、逐题求解，并把答案、解析、知识点与易错点整理成「<原题名>解析.docx」",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "education",
+    "exam",
+    "题目解析",
+    "docx"
+  ],
+  "author": {
+    "name": "zlk555"
+  },
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zlk555/dsh-tmjx.git"
+  },
+  "homepage": "https://github.com/zlk555/dsh-tmjx#readme",
+  "bugs": {
+    "url": "https://github.com/zlk555/dsh-tmjx/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test/plugin-smoke.mjs",
+    "pack": "pnpm pack --pack-destination dist",
+    "release": "pnpm pack --pack-destination dist"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

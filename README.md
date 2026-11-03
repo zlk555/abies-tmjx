@@ -1,0 +1,108 @@
+# dsh-tmjx · 题目解析模式
+
+把一份题目解出来，整理成配套的 Word 解析册：**答案速查表 + 逐题解析 + 知识点 + 易错点**。
+
+版式对齐本机已有的参考样式（`题目.docx` → `题目及答案.docx`）：黑体标题、楷体副标题、宋体正文（1.35 倍行距、首行缩进两字符）、黑体一级标题、带框线答案表；正确选项在题目中加粗。
+
+## 安装
+
+### 从 GitHub Release 安装（推荐，大陆网络稳定）
+
+每个 tag 都会由 `.github/workflows/release.yml` 自动打包并挂到 Release：
+
+```bash
+dsh plugin --profile <profile> add \
+  https://github.com/zlk555/dsh-tmjx/releases/download/v0.1.0/dsh-tmjx-0.1.0.tgz
+```
+
+或让 agent 调用：
+
+```text
+plugin_manager { action: "install_bundle",
+  target: "https://github.com/zlk555/dsh-tmjx/releases/download/v0.1.0/dsh-tmjx-0.1.0.tgz" }
+```
+
+### 从源码目录安装（开发用）
+
+1. 侧边栏「插件」→ 添加 → 选择本目录；
+2. 或 `plugin_manager { action: "install_bundle", target: "<本目录绝对路径>" }`。
+
+安装后无需重启：新会话的「模式」控件里出现 **题目解析**。
+
+### 从 npm 安装
+
+```bash
+dsh plugin --profile <profile> add dsh-tmjx --registry=https://registry.npmmirror.com
+```
+
+## 发布
+
+1. 改版本号（`package.json` + `CHANGELOG.md`）；
+2. 打 tag 并推送：
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+3. Actions 会跑契约自检、`pnpm pack`，并把 `dsh-tmjx-0.1.0.tgz` 作为 Release 附件；
+4. 想同步上架插件市场，按 dsh-market 文档向 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 提 PR；
+5. 需要发 npm 时：`pnpm publish --access public`（先完成 npm 注册与 2FA）。
+
+
+## 使用
+
+新建会话 → 模式选 **题目解析** → 把题目文件路径（或题干原文）交给它。它会：
+
+1. `tmjx_read_questions` 读取题目，核对题号、题干、选项；
+2. 逐题求解（选择题说明对错因，其他题型给完整步骤）；
+3. `tmjx_write_analysis` 生成 `<原题名>解析.docx`，与原题目放在同一目录。
+
+输出结构：
+
+| 章节 | 内容 |
+| --- | --- |
+| 一、答案速查 | 题号/答案 四列表格，顺序与原文一致 |
+| 二、逐题解析与知识点 | 题干 + 选项（正确项加粗）+【答案】【解析】【知识点】【易错点】 |
+| 三、知识点汇总 | 去重后按题号归并的知识点清单 |
+| 四、易错点汇总 | 去重后按题号归并的易错点清单 |
+| 五、生成提示 | 仅在解析时发现题号重复/缺题时出现 |
+
+## 工具
+
+| 工具 | 作用 |
+| --- | --- |
+| `tmjx_read_questions` | 读 `.docx` / `.txt` / `.md`，返回题号、题干、选项；源文件带【答案】时一并返回 |
+| `tmjx_write_analysis` | 按原题目重建题干与选项，写入答案、解析、知识点、易错点；缺题会报错并列出题号（可用 `allowIncomplete: true` 出缺省版） |
+
+## 在插件市场 / 插件管理器里管理
+
+本包声明了 `dsh.bundle.patch`，安装后进入 profile 的 bundle 清单：
+
+- **插件市场（dshmarket）**：出现在「已安装」里，可分组、备注、更新检查、两步确认卸载；开关热禁用时市场会往 profile 的 `cordis.patch.yml` 写入 `- id: preset-tmjx` + `disabled: true`，重启后仍保持；
+- **官方插件管理器**：`plugin_manager` 的 `list_bundles` / `list_plugins` 可见，可启停。
+
+## 限制
+
+- 只处理文字版题目：扫描件、图片题、复杂公式（Word 公式对象）读不全，工具会在结果里照实说明，需要人工补全；
+- 公式以普通文本（如 `sp²`、`4n+2`）排版，不生成 Word 公式对象；
+- 文档只包含文字、表格、页码，不含图片。
+
+## 目录
+
+```
+dsh-tmjx/
+├── package.json          # 包声明 + dsh.bundle.patch
+├── cordis.patch.yml      # 插入 preset-tmjx（模式）行
+├── icon.svg              # 插件图标
+└── lib/
+    ├── index.js          # 插件入口：两个工具 + 模式指令
+    ├── questions.js      # 题目/选项/答案解析
+    ├── analysis.js       # 合并作答、组装章节块
+    ├── docx-read.js      # 读 .docx 段落
+    ├── docx-write.js     # 生成 .docx（样式/表格/页码）
+    └── zip.js            # 零依赖 zip 读写
+```
+
+## License
+
+MIT
