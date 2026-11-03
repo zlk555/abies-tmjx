@@ -25,6 +25,8 @@ jobs:
           node --check lib/index.js
       - name: Pack npm tarball
         run: pnpm pack --pack-destination dist
+      - name: Add version-free asset name
+        run: cp dist/*.tgz dist/dsh-tmjx.tgz
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
