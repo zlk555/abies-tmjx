@@ -4,6 +4,13 @@
 
 版式对齐本机已有的参考样式（`题目.docx` → `题目及答案.docx`）：黑体标题、楷体副标题、宋体正文（1.35 倍行距、首行缩进两字符）、黑体一级标题、带框线答案表；正确选项在题目中加粗。
 
+## 扫描件与公式（0.2.0）
+
+- **扫描件 / 图片题**：`tmjx_read_questions` 会把 `.docx` 里的图片抽到 `<原文件名>.media/`，并在正文里标出 `[图: image1.png]` 的位置，返回 `media` 列表。模式指令要求模型逐张 `read_image` 看图，把题干、选项、公式转写出来再作答。
+- **直接传图片**：`.png/.jpg/.jpeg/.webp/.bmp/.tif` 可以直接作为题目文件；`tmjx_write_analysis` 时每题要带 `stem`（题干）和可选的 `options`，因为图片没有文字可解析。
+- **Word 公式**：文档里的 OMML 公式自动转成 `$...$` LaTeX（分数、上下标、根式、括号、求和/积分、矩阵等），模型可直接读；生成解析册时会转成 `x^(2)`、`(a)/(b)` 这样的可读文本。
+- **限制**：EMF/WMF 矢量图会提示先转 PNG；扫描版 PDF 暂不自动分页渲染，请先转成图片或 Word 再喂给插件。
+
 ## 安装
 
 ### 从 GitHub Release 安装（推荐，大陆网络稳定）
@@ -12,14 +19,14 @@
 
 ```bash
 dsh plugin --profile <profile> add \
-  https://github.com/zlk555/dsh-tmjx/releases/download/v0.1.0/dsh-tmjx-0.1.0.tgz
+  https://github.com/zlk555/dsh-tmjx/releases/download/v0.2.0/dsh-tmjx-0.2.0.tgz
 ```
 
 或让 agent 调用：
 
 ```text
 plugin_manager { action: "install_bundle",
-  target: "https://github.com/zlk555/dsh-tmjx/releases/download/v0.1.0/dsh-tmjx-0.1.0.tgz" }
+  target: "https://github.com/zlk555/dsh-tmjx/releases/download/v0.2.0/dsh-tmjx-0.2.0.tgz" }
 ```
 
 ### 从源码目录安装（开发用）
@@ -41,7 +48,7 @@ dsh plugin --profile <profile> add dsh-tmjx --registry=https://registry.npmmirro
 2. 打 tag 并推送：
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
 3. Actions 会跑契约自检、`pnpm pack`，并把 `dsh-tmjx-0.1.0.tgz` 作为 Release 附件；
