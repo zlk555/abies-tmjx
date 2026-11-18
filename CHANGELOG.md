@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-11-18)
+
+- **可选 OCR 兜底**：支持 `mathpix` / `simpletex` / `custom` 三种 provider；配置写在 `~/.dsh/tmjx-ocr.json` 或用环境变量（`TMJX_OCR_PROVIDER`、`TMJX_OCR_KEY`、`TMJX_OCR_APP_ID`、`TMJX_OCR_ENDPOINT`），每次调用重新读取、无需重启。
+- OCR 结果附在 `media[].ocr`（`text` / `latex`），渲染时直接展示；默认关闭，识别失败只记 warning，不影响读题；单次最多 12 张图。
+- 新增 `lib/ocr.js`；模式指令补充“OCR 结果可参考，但公式仍以 `read_image` 复核为准”。
+
 ## 0.2.0 (2026-11-18)
 
 - **扫描件**：`.docx` 里的图片（整页扫描、截图）抽取到 `<原文件名>.media/`，`tmjx_read_questions` 返回 `media` 路径与正文中的 `[图: image1.png]` 位置标记；模式指令要求逐张 `read_image` 看过后再转写作答。

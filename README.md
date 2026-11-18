@@ -11,6 +11,28 @@
 - **Word 公式**：文档里的 OMML 公式自动转成 `$...$` LaTeX（分数、上下标、根式、括号、求和/积分、矩阵等），模型可直接读；生成解析册时会转成 `x^(2)`、`(a)/(b)` 这样的可读文本。
 - **限制**：EMF/WMF 矢量图会提示先转 PNG；扫描版 PDF 暂不自动分页渲染，请先转成图片或 Word 再喂给插件。
 
+### OCR 兜底（可选）
+
+视觉直读是默认路线；扫描件太糊、或模型没有视觉能力时，可开启 OCR。配置即时生效（每次调用重新读取），无需重启：
+
+```jsonc
+// ~/.dsh/tmjx-ocr.json
+{
+  "provider": "mathpix",   // mathpix | simpletex | custom
+  "apiKey": "你的 key",
+  "appId": "mathpix 的 app_id（仅 mathpix 需要）",
+  "endpoint": "https://你的端点（仅 custom 需要）"
+}
+```
+
+也可用环境变量：`TMJX_OCR_PROVIDER`、`TMJX_OCR_KEY`、`TMJX_OCR_APP_ID`、`TMJX_OCR_ENDPOINT`（配置文件优先）。
+
+- `mathpix`：POST `https://api.mathpix.com/v3/text`，返回文字 + LaTeX；
+- `simpletex`：POST `https://server.simpletex.cn/api/latex_ocr`（token 头 + multipart）；
+- `custom`：POST 你的 `endpoint`，JSON `{filename, mime, imageBase64}`，返回 `{text}` 或 `{latex}`。
+
+OCR 结果附在 `media[].ocr` 里（`text` / `latex`）；识别失败只记 warning、不影响读题；单次最多处理 12 张图。
+
 ## 安装
 
 ### 从 GitHub Release 安装（推荐，大陆网络稳定）
@@ -19,14 +41,14 @@
 
 ```bash
 dsh plugin --profile <profile> add \
-  https://github.com/zlk555/dsh-tmjx/releases/download/v0.2.0/dsh-tmjx-0.2.0.tgz
+  https://github.com/zlk555/dsh-tmjx/releases/download/v0.3.0/dsh-tmjx-0.3.0.tgz
 ```
 
 或让 agent 调用：
 
 ```text
 plugin_manager { action: "install_bundle",
-  target: "https://github.com/zlk555/dsh-tmjx/releases/download/v0.2.0/dsh-tmjx-0.2.0.tgz" }
+  target: "https://github.com/zlk555/dsh-tmjx/releases/download/v0.3.0/dsh-tmjx-0.3.0.tgz" }
 ```
 
 ### 从源码目录安装（开发用）
@@ -48,7 +70,7 @@ dsh plugin --profile <profile> add dsh-tmjx --registry=https://registry.npmmirro
 2. 打 tag 并推送：
 
 ```bash
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.3.0 && git push origin v0.3.0
 ```
 
 3. Actions 会跑契约自检、`pnpm pack`，并把 `dsh-tmjx-0.1.0.tgz` 作为 Release 附件；
