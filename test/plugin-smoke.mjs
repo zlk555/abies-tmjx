@@ -1,6 +1,6 @@
 /**
  * Contract smoke test: apply() with a stub context.
- * Verifies the plugin registers exactly four tool definitions with valid
+ * Verifies the plugin registers exactly five tool definitions with valid
  * ToolSchema fields and one prompt section, without touching a live Host.
  */
 import { apply, name, inject } from '../lib/index.js'
@@ -47,7 +47,7 @@ for (const section of sections) {
   console.log('section', section.name, 'order', section.order, 'chars', String(section.text).length)
   if (String(section.text).length < 200) console.log('  WARN: instruction text too short')
 }
-if (registered.length !== 4 || sections.length !== 1) {
+if (registered.length !== 5 || sections.length !== 1) {
   console.log('RESULT: FAIL')
   process.exit(1)
 }

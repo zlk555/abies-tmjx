@@ -6,11 +6,14 @@
  *   4. write a single-question deep dive with variants.
  * All files land in test/out/iter/ so the layout can be inspected in Word.
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { readDocxParagraphs } from '../lib/docx-read.js'
 import { parseQuestions } from '../lib/questions.js'
 import { readTool, writeTool, exportTool, explainTool } from '../lib/index.js'
+import { renderFigure, imageSize } from '../lib/figure.js'
+import { latexToOmml } from '../lib/omml-write.js'
+import { readZip } from '../lib/zip.js'
 
 const OUT = join(process.cwd(), 'test', 'out', 'iter')
 
@@ -172,5 +175,72 @@ assert(byRange.questions === 2 && byRange.numbers.join(',') === '2,3', '“第2-
 
 const byComma = await exportTool.execute({ sourcePath: analysis.outputPath, numbers: '1,3' })
 assert(byComma.questions === 2 && byComma.numbers.join(',') === '1,3', '“1,3”应解析为两题')
+
+console.log('=== 7) 公式与配图 ===')
+assert(latexToOmml('x^{2}')?.includes('<m:sSup>'), 'x^2 应转成上标')
+assert(latexToOmml('\\frac{a}{b}')?.includes('<m:f>'), 'frac 应转成分数')
+assert(latexToOmml('\\sqrt{x}')?.includes('<m:rad>'), 'sqrt 应转成根式')
+assert(latexToOmml('\\unknowncmd{x}') === null, '未知命令应回退为纯文本')
+
+const png = renderFigure({
+  width: 160,
+  height: 120,
+  primitives: [
+    { type: 'polygon', points: [[20, 100], [80, 20], [140, 100]], fill: '#eeeeff' },
+    { type: 'text', x: 30, y: 104, text: 'ABC', size: 3 },
+  ],
+})
+assert(png.data[0] === 0x89 && png.data[1] === 0x50, '应生成 PNG')
+const pngSize = imageSize(png.data, 'fig.png')
+assert(pngSize.widthPx === 160 && pngSize.heightPx === 120, 'PNG 尺寸应正确')
+const figurePath = join(OUT, 'triangle.png')
+await writeFile(figurePath, png.data)
+
+const mathPath = join(OUT, '数学小测.txt')
+await writeFile(
+  mathPath,
+  '数学小测\n\n1．已知 $x^{2}+\\frac{a}{b}=1$，求 $x$ 的值（　　）\nA．1　　B．2\n\n2．如图，三角形面积是多少？（　　）\nA．3　　B．6\n',
+  'utf8',
+)
+
+const mathAnalysis = await writeTool.execute({
+  sourcePath: mathPath,
+  questions: [
+    { no: 1, answer: 'A', explanation: '移项得 $x^{2}=1-\\frac{a}{b}$，再开方。', knowledge: ['二次方程'], mistakes: [] },
+    {
+      no: 2,
+      answer: 'B',
+      explanation: '底乘高除以 2。',
+      knowledge: ['三角形面积'],
+      mistakes: [],
+      figures: [{ caption: '图 1 三角形示意图', image: figurePath }],
+    },
+  ],
+})
+const zip = readZip(await readFile(mathAnalysis.outputPath))
+const docXml = zip.get('word/document.xml').toString('utf8')
+assert(docXml.includes('<m:oMath'), '解析册应包含 Word 原生公式')
+assert(docXml.includes('<w:drawing>'), '解析册应嵌入图片')
+assert([...zip.keys()].some((name) => name.startsWith('word/media/')), 'docx 应包含媒体部件')
+
+const exportedMath = await exportTool.execute({ sourcePath: mathAnalysis.outputPath })
+const zip2 = readZip(await readFile(exportedMath.outputPath))
+const doc2 = zip2.get('word/document.xml').toString('utf8')
+assert(doc2.includes('<m:oMath') && doc2.includes('<w:drawing>'), '原题卷应保留公式与图片')
+
+const detailFigure = await explainTool.execute({
+  sourcePath: mathAnalysis.outputPath,
+  no: 2,
+  approach: '先看底和高。',
+  solution: '面积 $S=\\frac{1}{2}\\times 3\\times 4=6$。',
+  figures: [
+    {
+      draw: { width: 200, height: 120, primitives: [{ type: 'line', x1: 20, y1: 100, x2: 180, y2: 100 }] },
+      caption: '图 2 底边',
+    },
+  ],
+})
+const zip3 = readZip(await readFile(detailFigure.outputPath))
+assert(zip3.get('word/document.xml').toString('utf8').includes('<w:drawing>'), '详解应嵌入现画的示意图')
 
 console.log('\nRESULT: OK')

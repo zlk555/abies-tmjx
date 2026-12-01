@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (2026-12-01)
+
+- **公式排版**：题干、选项、解析、详解里的 `$...$` 转成 Word 原生公式（OMML），支持分数、根式、上下标、常见符号与 `\text`；不支持的写法回退纯文本，文档始终能打开。新增 `lib/omml-write.js`。
+- **读图进文档**：`tmjx_write_analysis` / `tmjx_export_questions` / `tmjx_explain_question` 把原题里抽出的图片（`[图: imageN.png]`）真正嵌入 docx，不再只是占位文字；修复了读取带 `wp:docPr id` 的图片时解析失败的问题。
+- **配图**：新增 `tmjx_make_figure`，用直线/箭头/矩形/圆/多边形/折线（函数曲线）与 ASCII 标注现画 PNG；写解析册、详解时可用 `figures[].draw` 现画或 `figures[].image` 引用图片，`caption` 作居中图注。
+- 新增 `lib/figure.js`（零依赖 PNG 光栅化）与 `test/validate_rich.py`；回归测试覆盖公式/图片在解析册、白卷、详解之间的往返。
+
 ## 0.5.0 (2026-12-01)
 
 - **自然语言入口**：模式指令改成「用户这么说 → 你就这么做」的意图路由表，覆盖读题、出解析、出白卷、单题详解、选题号、加答题横线、变式训练，以及一句话里多件事按顺序完成。
