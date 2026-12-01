@@ -156,4 +156,21 @@ for (const expected of ['第2题详解', '二、审题与思路', '三、详细�
 }
 assert(!detailText.includes('【答案】（待补）'), '应从解析稿继承答案')
 
+console.log('=== 6) 自然语言入口：关键词找题 + 口语题号 ===')
+const byKeyword = await explainTool.execute({
+  sourcePath: analysis.outputPath,
+  question: '甲烷那道题',
+  approach: '先看甲烷有几种等效氢，再数一氯代物。',
+  solution: '四个氢等价，取代任意一个都得 CH3Cl，故只有 1 种。',
+})
+console.log(byKeyword)
+assert(byKeyword.no === 2, '关键词“甲烷那道题”应定位到第 2 题')
+
+const byRange = await exportTool.execute({ sourcePath: analysis.outputPath, numbers: '第2-3题' })
+console.log(byRange)
+assert(byRange.questions === 2 && byRange.numbers.join(',') === '2,3', '“第2-3题”应解析为 2、3')
+
+const byComma = await exportTool.execute({ sourcePath: analysis.outputPath, numbers: '1,3' })
+assert(byComma.questions === 2 && byComma.numbers.join(',') === '1,3', '“1,3”应解析为两题')
+
 console.log('\nRESULT: OK')

@@ -1,6 +1,6 @@
 {
   "name": "dsh-tmjx",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "题目解析模式：读出题目、逐题求解成「<原题名>解析.docx」，并能导出不带答案的原题卷、对单题写详解",
   "type": "module",
   "main": "lib/index.js",
