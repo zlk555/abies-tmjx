@@ -2,14 +2,15 @@
 #
 # Inserts one agent-preset row: the "题目解析" mode selectable in a New Session.
 # The preset composes the plugin's host half (lib/index.js), which registers
-# tmjx_read_questions / tmjx_write_analysis and the mode's workflow prompt.
+# tmjx_read_questions / tmjx_write_analysis / tmjx_export_questions /
+# tmjx_explain_question and the mode's workflow prompt.
 - insert:
     - id: preset-tmjx
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: tmjx
         name: 题目解析
-        description: 给一份题目（.docx/.txt/.md），逐题求解并生成「<原题名>解析.docx」：答案速查表、逐题解析、知识点与易错点
+        description: 给一份题目（.docx/.txt/.md 或图片），逐题求解并生成「<原题名>解析.docx」：答案速查表、逐题解析、知识点与易错点；也能导出不带答案的原题卷、为单题写详解
         order: 60
         plugins:
           - id: tool-tmjx

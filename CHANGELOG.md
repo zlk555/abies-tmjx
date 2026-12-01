@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-01)
+
+- **新增 `tmjx_export_questions`**：从原题目或已生成的解析稿导出「<原文件名>原题.docx」。解析稿会自动识别「逐题解析」区，剥离【答案】【解析】【知识点】【易错点】，并截断文末「参考答案」区；`numbers` 只导指定题号，`answerLines: true` 逐题加答题横线；图片以「［图：文件名］」占位并给出提示。
+- **新增 `tmjx_explain_question`**：为某一道题生成「<原文件名>第N题详解.docx」，含题目原样、审题与思路、分步详细解答、参考答案、知识点、易错点，可选变式训练与方法小结；题干/答案缺省从原题或解析稿继承，扫描件用 `stem`/`options` 提供。
+- **解析器**：样式化标题（Heading1）现在会结束当前题块，小节标题与汇总文字不再被粘到上一题题干。
+- 模式指令补充两个新工具的触发条件与产出标准（原题卷不带答案、详解要写到“换个人照着能做”）。
+- 新增 `lib/sheet.js`、`lib/detail.js` 与 `test/iterate-flow.mjs`；CI 增加迭代流程回归。
+
 ## 0.3.0 (2026-11-18)
 
 - **可选 OCR 兜底**：支持 `mathpix` / `simpletex` / `custom` 三种 provider；配置写在 `~/.dsh/tmjx-ocr.json` 或用环境变量（`TMJX_OCR_PROVIDER`、`TMJX_OCR_KEY`、`TMJX_OCR_APP_ID`、`TMJX_OCR_ENDPOINT`），每次调用重新读取、无需重启。

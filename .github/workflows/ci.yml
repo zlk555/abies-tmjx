@@ -18,3 +18,5 @@ jobs:
           for f in lib/*.js; do node --check "$f"; done
       - name: Contract smoke test
         run: node test/plugin-smoke.mjs
+      - name: Iteration flow test
+        run: node test/iterate-flow.mjs

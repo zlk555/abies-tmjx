@@ -1,6 +1,6 @@
 # dsh-tmjx · 题目解析模式
 
-把一份题目解出来，整理成配套的 Word 解析册：**答案速查表 + 逐题解析 + 知识点 + 易错点**。
+把一份题目解出来，整理成配套的 Word 解析册：**答案速查表 + 逐题解析 + 知识点 + 易错点**。同一份题目还能导出**不带答案的原题卷**（打印练习、二刷），或对**某一道题**单独写一份详解。
 
 版式对齐本机已有的参考样式（`题目.docx` → `题目及答案.docx`）：黑体标题、楷体副标题、宋体正文（1.35 倍行距、首行缩进两字符）、黑体一级标题、带框线答案表；正确选项在题目中加粗。
 
@@ -33,6 +33,23 @@
 
 OCR 结果附在 `media[].ocr` 里（`text` / `latex`）；识别失败只记 warning、不影响读题；单次最多处理 12 张图。
 
+## 原题卷与单题详解（0.4.0）
+
+解析册之外，模式还提供两个产出。
+
+### 导出不带答案的原题（`tmjx_export_questions`）
+
+- 输入原题目或已生成的解析稿都可以。从解析稿导出时会自动识别「逐题解析」区，剥离【答案】【解析】【知识点】【易错点】，并截断文末「参考答案」区。
+- `numbers` 只导出指定题号（如 `[3, 5, 8]`）；`answerLines: true` 给每题加一行答题横线，适合直接打印。
+- 默认输出 `<原文件名>原题.docx`；筛选题号时为 `<原文件名>第2、3题原题.docx`。
+- 图片/扫描件没有文字可剥离，需用 `questions` 传入转写好的 `no / stem / options`；正文里的图片以「［图：文件名］」占位（Word 里不嵌图）。
+
+### 单题详解（`tmjx_explain_question`）
+
+- 传 `no` 指定题号，题干与答案优先从原题（或解析稿里的【答案】）继承；扫描件用 `stem` / `options` 提供。
+- 内容分节：题目 → 审题与思路 → 详细解答 → 参考答案 → 知识点 → 易错点 → 变式训练（可选）→ 方法小结（可选）。
+- 默认输出 `<原文件名>第N题详解.docx`。
+
 ## 安装
 
 ### 从 GitHub Release 安装（推荐，大陆网络稳定）
@@ -41,14 +58,14 @@ OCR 结果附在 `media[].ocr` 里（`text` / `latex`）；识别失败只记 wa
 
 ```bash
 dsh plugin --profile <profile> add \
-  https://github.com/zlk555/dsh-tmjx/releases/download/v0.3.0/dsh-tmjx-0.3.0.tgz
+  https://github.com/zlk555/dsh-tmjx/releases/latest/download/dsh-tmjx.tgz
 ```
 
 或让 agent 调用：
 
 ```text
 plugin_manager { action: "install_bundle",
-  target: "https://github.com/zlk555/dsh-tmjx/releases/download/v0.3.0/dsh-tmjx-0.3.0.tgz" }
+  target: "https://github.com/zlk555/dsh-tmjx/releases/latest/download/dsh-tmjx.tgz" }
 ```
 
 ### 从源码目录安装（开发用）
@@ -73,7 +90,7 @@ dsh plugin --profile <profile> add dsh-tmjx --registry=https://registry.npmmirro
 git tag v0.3.0 && git push origin v0.3.0
 ```
 
-3. Actions 会跑契约自检、`pnpm pack`，并把 `dsh-tmjx-0.1.0.tgz` 作为 Release 附件；
+3. Actions 会跑契约自检与回归测试、`pnpm pack`，并把 `dsh-tmjx-<version>.tgz` 与固定名字 `dsh-tmjx.tgz` 作为 Release 附件；
 4. 想同步上架插件市场，按 dsh-market 文档向 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 提 PR；
 5. 需要发 npm 时：`pnpm publish --access public`（先完成 npm 注册与 2FA）。
 
@@ -85,6 +102,7 @@ git tag v0.3.0 && git push origin v0.3.0
 1. `tmjx_read_questions` 读取题目，核对题号、题干、选项；
 2. 逐题求解（选择题说明对错因，其他题型给完整步骤）；
 3. `tmjx_write_analysis` 生成 `<原题名>解析.docx`，与原题目放在同一目录。
+4. 需要空白卷或单题详解时，再调用 `tmjx_export_questions` / `tmjx_explain_question`（见上一节）。
 
 输出结构：
 
@@ -102,6 +120,8 @@ git tag v0.3.0 && git push origin v0.3.0
 | --- | --- |
 | `tmjx_read_questions` | 读 `.docx` / `.txt` / `.md`，返回题号、题干、选项；源文件带【答案】时一并返回 |
 | `tmjx_write_analysis` | 按原题目重建题干与选项，写入答案、解析、知识点、易错点；缺题会报错并列出题号（可用 `allowIncomplete: true` 出缺省版） |
+| `tmjx_export_questions` | 导出不带答案的原题卷：剥离解析稿里的答案/解析/总结，支持选题目号与答题横线 |
+| `tmjx_explain_question` | 为指定题号生成单题详解：思路、分步解答、答案、知识点、易错点、变式与方法小结 |
 
 ## 在插件市场 / 插件管理器里管理
 
@@ -112,9 +132,9 @@ git tag v0.3.0 && git push origin v0.3.0
 
 ## 限制
 
-- 只处理文字版题目：扫描件、图片题、复杂公式（Word 公式对象）读不全，工具会在结果里照实说明，需要人工补全；
-- 公式以普通文本（如 `sp²`、`4n+2`）排版，不生成 Word 公式对象；
-- 文档只包含文字、表格、页码，不含图片。
+- 原题卷不嵌图片：正文里的图以「［图：文件名］」占位，需要图片时请用原题目文件；
+- 单题详解与解析册里的公式排成普通文本（如 `x^(2)`、`4n+2`），不生成 Word 公式对象；
+- 文字版题目按「1．」「2．」题号切分；扫描件、图片题需要视觉模型先转写（或 OCR 兜底）再交给工具。
 
 ## 目录
 
@@ -124,9 +144,11 @@ dsh-tmjx/
 ├── cordis.patch.yml      # 插入 preset-tmjx（模式）行
 ├── icon.svg              # 插件图标
 └── lib/
-    ├── index.js          # 插件入口：两个工具 + 模式指令
+    ├── index.js          # 插件入口：四个工具 + 模式指令
     ├── questions.js      # 题目/选项/答案解析
-    ├── analysis.js       # 合并作答、组装章节块
+    ├── analysis.js       # 合并作答、组装解析册章节块
+    ├── sheet.js          # 剥离答案、组装原题卷
+    ├── detail.js         # 组装单题详解
     ├── docx-read.js      # 读 .docx 段落
     ├── docx-write.js     # 生成 .docx（样式/表格/页码）
     └── zip.js            # 零依赖 zip 读写

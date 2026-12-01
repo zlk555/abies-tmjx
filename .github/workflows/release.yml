@@ -22,6 +22,7 @@ jobs:
       - name: Verify package
         run: |
           node test/plugin-smoke.mjs
+          node test/iterate-flow.mjs
           node --check lib/index.js
       - name: Pack npm tarball
         run: pnpm pack --pack-destination dist
